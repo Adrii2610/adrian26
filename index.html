@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Razer Replica | For Gamers. By Gamers. CHROMA RGB & SLIDER</title>
+    <style>
+        /* --- ESTILOS BASE (Inspirados en el minimalismo oscuro de Razer) --- */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --bg-pure-black: #000000;
+            --bg-razer-dark: #111111;
+            --razer-green: #00ff00;
+            --text-gray: #999999;
+            --text-light: #f5f5f5;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-pure-black);
+            color: var(--text-light);
+            overflow-x: hidden;
+        }
+
+        /* --- ANIMACIÓN CLAVE: El Giro Cromático de los Ventiladores PC --- */
+        @property --angle {
+            syntax: '<angle>';
+            initial-value: 0deg;
+            inherits: false;
+        }
+
+        @keyframes chroma-rotate {
+            0% { --angle: 0deg; }
+            100% { --angle: 360deg; }
+        }
+
+        /* --- EL CONTENEDOR MÁGICO RGB ---
+           Esta clase genera el contorno de luces exacto de un ventilador ARGB */
+        .rgb-fan-border {
+            position: relative;
+            background: var(--bg-razer-dark);
+            border-radius: 8px;
+            z-index: 1;
+        }
+
+        /* El truco del borde neón usando pseudo-elementos */
+        .rgb-fan-border::before,
+        .rgb-fan-border::after {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: conic-gradient(from var(--angle), #ff0000, #ff7700, #ffea00, #00ff00, #0000ff, #aa00ff, #ff0000);
+            border-radius: 10px;
+            z-index: -1;
+            animation: chroma-rotate 4s linear infinite;
+        }
+
+        /* El efecto "Glow" (brillo desenfocado hacia afuera) */
+        .rgb-fan-border::after {
+            filter: blur(15px);
+            opacity: 0.4;
+            transition: opacity 0.3s ease;
+        }
+
+        /* INTERACCIÓN HOVER: Cuando pasas el mouse, el ventilador RGB brilla más intensamente */
+        .rgb-fan-border:hover::after {
+            opacity: 0.9;
+        }
+
+        /* --- BARRA DE NAVEGACIÓN RAZER --- */
+        .razer-nav {
+            background-color: var(--bg-pure-black);
+            height: 50px;
+            border-bottom: 1px solid #222;
+            text-align: center;
+            line-height: 50px;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+
+        .nav-logo {
+            color: var(--razer-green);
+            font-weight: 900;
+            letter-spacing: 3px;
+            font-size: 13pt;
+            display: inline-block;
+            text-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+        }
+
+        .nav-links {
+            display: inline-block;
+            margin-left: 40px;
+        }
+
+        .nav-links a {
+            color: var(--text-gray);
+            text-decoration: none;
+            font-size: 9pt;
+            font-weight: 500;
+            margin: 0 15px;
+            letter-spacing: 1px;
+            transition: color 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: #fff;
+        }
+
+        /* --- BANNER DE ALERTA CHROMA --- */
+        .chroma-alert {
+            background: linear-gradient(90deg, #5b00ff, #00ff87);
+            color: #000;
+            text-align: center;
+            padding: 8px;
+            font-size: 8.5pt;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+
+        /* ==========================================================================
+           MÓDULO EXTRAÍBLE: COMPONENTE SLIDER FULL-WIDTH RESPONSIVE (PREARMADO)
+           ========================================================================== */
+        
+        /* Contenedor principal del Slider */
+        .gamer-slider-container {
+            width: 100%;
+            height: 480px;
+            position: relative;
+            overflow: hidden;
+            background-color: #050505;
+            user-select: none;
+            perspective: 1200px; /* Necesario para el efecto 3D Cube */
+        }
+
+        /* Escenario de las diapositivas */
+        .slider-stage {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+        }
+
+        /* Diapositiva Individual */
+        .slide-item {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            visibility: hidden;
+            overflow: hidden;
+            transition: opacity 0.8s ease, transform 0.8s ease, visibility 0.8s;
+            backface-visibility: hidden;
+        }
+
+        /* Diapositiva Activa por defecto */
+        .slide-item.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        /* Fondo de la Imagen con Soporte Parallax incorporado */
+        .slide-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-size: cover;
+            background-position: center;
+            transform: scale(1);
+            transition: transform 8s linear;
+        }
+
+        .slide-item.active .slide-bg {
+            transform: scale(1.08); /* Movimiento suave continuo */
+        }
+
+        /* Capa superpuesta degradada oscura para mejorar lectura de textos */
+        .slide-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, rgba(0,0,0,0.85) 0%, rgba(0,0,0,0.4) 50%, rgba(0,0,0,0.85) 100%);
+        }
+
+        /* Contenido del Slider */
+        .slide-content {
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            transform: translateY(-50%);
+            max-width: 600px;
+            z-index: 10;
+            padding: 20px;
+        }
+
+        .slide-tag {
+            color: var(--razer-green);
+            font-size: 9pt;
+            font-weight: 700;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease 0.3s;
+        }
+
+        .slide-title {
+            font-size: 32pt;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 15px;
+            letter-spacing: -1px;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease 0.4s;
+        }
+
+        .slide-desc {
+            color: #ccc;
+            font-size: 12pt;
+            margin-bottom: 25px;
+            transform: translateY(20px);
+            opacity: 0;
+            transition: all 0.5s ease 0.5s;
+        }
+
+        /* Disparadores de animación interna cuando la slide entra en escena */
+        .slide-item.active .slide-tag,
+        .slide-item.active .slide-title,
+        .slide-item.active .slide-desc {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Botón de acción interno del Slider */
+        .slide-btn {
+            display: inline-block;
+            background-color: transparent;
+            color: #fff;
+            border: 1px solid var(--razer-green);
+            padding: 12px 28px;
+            font-weight: 700;
+            font-size: 9.5pt;
+            text-transform: uppercase;
+            text-decoration: none;
+            letter-spacing: 1px;
+            border-radius: 4px;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px rgba(0,255,0,0.1);
+        }
+
+        .slide-btn:hover {
+            background-color: var(--razer-green);
+            color: #000;
+            box-shadow: 0 0 20px var(--razer-green);
+        }
+
+        /* Controles de Navegación Flechas (Estilo Razer Minimal) */
+        .slider-arrow {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 50px;
+            height: 50px;
+            background-color: rgba(0,0,0,0.5);
+            border: 1px solid #222;
+            color: #fff;
+            font-size: 18pt;
+            text-align: center;
+            line-height: 48px;
+            cursor: pointer;
+            z-index: 20;
+            border-radius: 50%;
+            transition: all 0.3s;
+        }
+
+        .slider-arrow:hover {
+            border-color: var(--razer-green);
+            color: var(--razer-green);
+            background-color: rgba(0,0,0,0.8);
+        }
+
+        .arrow-left { left: 25px; }
+        .arrow-right { right: 25px; }
+
+        /* Selectores de Efectos (Menú Flotante RGB integrado en el Slider) */
+        .slider-effect-selector {
+            position: absolute;
+            bottom: 20px;
+            right: 30px;
+            background: rgba(15, 15, 15, 0.85);
+            border: 1px solid #333;
+            padding: 6px 12px;
+            border-radius: 20px;
+            z-index: 30;
+            font-size: 8.5pt;
+            font-weight: 600;
+            color: var(--text-gray);
+        }
+
+        .slider-effect-selector select {
+            background: transparent;
+            border: none;
+            color: var(--razer-green);
+            font-weight: 700;
+            outline: none;
+            cursor: pointer;
+            margin-left: 5px;
+        }
+
+        /* Indicadores de Puntos Inferiores */
+        .slider-dots {
+            position: absolute;
+            bottom: 25px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 20;
+            text-align: center;
+        }
+
+        .dot {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: #444;
+            margin: 0 6px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .dot.active {
+            background-color: var(--razer-green);
+            box-shadow: 0 0 8px var(--razer-green);
+            width: 24px;
+            border-radius: 5px;
+        }
+
+        /* DEFINICIÓN DINÁMICA DE LOS EFECTOS */
+        .effect-fade .slide-item {
+            transform: none !important;
+        }
+        .effect-fade .slide-item.active {
+            opacity: 1;
+        }
+
+        .effect-parallax .slide-item {
+            transform: translateX(100%);
+        }
+        .effect-parallax .slide-item.active {
+            transform: translateX(0);
+        }
+        .effect-parallax .slide-item.prev-slide {
+            transform: translateX(-100%);
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .effect-cube3d {
+            perspective: 1500px;
+        }
+        .effect-cube3d .slider-stage {
+            transition: transform 0.8s cubic-bezier(0.3, 1, 0.3, 1);
+        }
+        .effect-cube3d .slide-item {
+            opacity: 1 !important;
+            visibility: visible !important;
+        }
+        .effect-cube3d .slide-item:nth-child(1) { transform: rotateY(0deg) translateZ(600px); }
+        .effect-cube3d .slide-item:nth-child(2) { transform: rotateY(90deg) translateZ(600px); }
+        .effect-cube3d .slide-item:nth-child(3) { transform: rotateY(180deg) translateZ(600px); }
+
+        @media (max-width: 768px) {
+            .gamer-slider-container { height: 380px; }
+            .slide-title { font-size: 22pt; }
+            .slide-content { left: 5%; right: 5%; }
+            .slider-arrow { display: none; }
+        }
+
+        /* --- MAQUETACIÓN DE PRODUCTOS (LAYOUT) --- */
+        .container {
+            max-width: 1200px;
+            margin: 40px auto;
+            padding: 0 20px;
+        }
+
+        /* Estructura estable mediante tablas */
+        .layout-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 20px;
+        }
+
+        .layout-cell {
+            width: 50%;
+            vertical-align: top;
+        }
+
+        /* --- DISEÑO INTERIOR DE LAS TARJETAS (DIVS) --- */
+        .card-content {
+            padding: 35px;
+            height: 450px;
+            background-color: var(--bg-razer-dark);
+            border-radius: 8px;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .card-header-tag {
+            color: var(--razer-green);
+            font-size: 8pt;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+        }
+
+        .card-title {
+            font-size: 22pt;
+            font-weight: 700;
+            margin-top: 5px;
+            letter-spacing: -0.5px;
+        }
+
+        .card-subtitle {
+            color: var(--text-gray);
+            font-size: 11pt;
+            margin-top: 8px;
+        }
+
+        /* Simulación de imágenes minimalistas de hardware */
+        .hardware-placeholder {
+            width: 100%;
+            height: 180px;
+            margin: 20px 0;
+            background: radial-gradient(circle, #222 0%, #111 100%);
+            border-radius: 4px;
+            position: relative;
+        }
+
+        .hardware-placeholder::after {
+            content: "RAZER HARDWARE PREVIEW";
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: rgba(255, 255, 255, 0.05);
+            font-size: 10pt;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        /* Enlaces de acción estilo Razer */
+        .card-actions a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-size: 10pt;
+            font-weight: 700;
+            border-bottom: 1px solid var(--razer-green);
+            padding-bottom: 3px;
+            transition: color 0.2s;
+        }
+
+        .card-actions a:hover {
+            color: var(--razer-green);
+        }
+
+        /* --- PIE DE PÁGINA --- */
+        .razer-footer {
+            margin-top: 80px;
+            background-color: #080808;
+            padding: 30px;
+            text-align: center;
+            font-size: 8pt;
+            color: #555;
+            border-top: 1px solid #111;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Menú de navegación -->
+    <div class="razer-nav">
+        <div class="nav-logo">RAZER</div>
+        <div class="nav-links">
+            <a href="#">PC</a>
+            <a href="#">CONSOLE</a>
+            <a href="#">MOBILE</a>
+            <a href="#">LIFESTYLE</a>
+            <a href="#">SERVICES</a>
+            <a href="#">COMMUNITY</a>
+        </div>
+    </div>
+
+    <!-- Banner promocional -->
+    <div class="chroma-alert">
+        EXPLORA EL PODER DE RAZER CHROMA™ RGB - 16.8 MILLONES DE COLORES ESPERÁNDOTE
+    </div>
+
+    <!-- ==========================================================================
+       INTEGRACIÓN DEL SLIDER FULL-WIDTH EN LA POSICIÓN SOLICITADA
+       ========================================================================== -->
+    <div class="gamer-slider-container effect-fade" id="gamerSlider">
+        <!-- Selector de efectos flotante integrado -->
+        <div class="slider-effect-selector">
+            Transición: 
+            <select id="effectChooser">
+                <option value="fade">Fade-In Directo</option>
+                <option value="parallax">Parallax Lateral</option>
+                <option value="cube3d">Cubo 3D Inmersivo</option>
+            </select>
+        </div>
+
+        <div class="slider-stage" id="sliderStage">
+            
+            <!-- Slide 1 -->
+            <div class="slide-item active">
+                <div class="slide-bg" style="background-image: linear-gradient(to right, #000, #0c2310, #000);"></div>
+                <div class="slide-overlay"></div>
+                <div class="slide-content">
+                    <p class="slide-tag">NUEVA GENERACIÓN</p>
+                    <h2 class="slide-title">RAZER BLADE 16</h2>
+                    <p class="slide-desc">El portátil gaming definitivo equipado con la primera pantalla OLED de 16 pulgadas a 240 Hz del mundo. Rompe los límites establecidos.</p>
+                    <a href="#" class="slide-btn">Ver Especificaciones</a>
+                </div>
+            </div>
+
+            <!-- Slide 2 -->
+            <div class="slide-item">
+                <div class="slide-bg" style="background-image: linear-gradient(to right, #000, #1c102a, #000);"></div>
+                <div class="slide-overlay"></div>
+                <div class="slide-content">
+                    <p class="slide-tag">MÁXIMA PRECISIÓN</p>
+                    <h2 class="slide-title">HUNTSMAN V3 PRO</h2>
+                    <p class="slide-desc">Domina los eSports con switches analógicos ópticos de segunda generación y modo de activación rápida ajustable milimétricamente.</p>
+                    <a href="#" class="slide-btn">Comprar Ahora</a>
+                </div>
+            </div>
+
+            <!-- Slide 3 -->
+            <div class="slide-item">
+                <div class="slide-bg" style="background-image: linear-gradient(to right, #000, #1a2536, #000);"></div>
+                <div class="slide-overlay"></div>
+                <div class="slide-content">
+                    <p class="slide-tag">AUDIO ULTRAREALISTA</p>
+                    <h2 class="slide-title">BLACKSHARK V2 PRO</h2>
+                    <p class="slide-desc">Inyección directa de audio competitivo con almohadillas de aislamiento absoluto y micrófono de banda superancha de alta fidelidad.</p>
+                    <a href="#" class="slide-btn">Explorar Sonido</a>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Controles de navegación de Flechas -->
+        <div class="slider-arrow arrow-left" id="arrowPrev">&#10094;</div>
+        <div class="slider-arrow arrow-right" id="arrowNext">&#10095;</div>
+
+        <!-- Indicadores de puntos inferiores -->
+        <div class="slider-dots" id="sliderDots"></div>
+    </div>
+    <!-- ==========================================================================
+       FIN DE LA SECCIÓN DEL SLIDER
+       ========================================================================== -->
+
+
+    <!-- Sección de Cuadrícula de Productos (Con Bordes RGB de Ventilador CASE) -->
+    <div class="container">
+        
+        <table class="layout-table">
+            <tr>
+                <!-- PRODUCTO 1 -->
+                <td class="layout-cell">
+                    <div class="rgb-fan-border">
+                        <div class="card-content">
+                            <div>
+                                <span class="card-header-tag">Novedad</span>
+                                <h2 class="card-title">Razer Blade 16</h2>
+                                <h3 class="card-subtitle">Fuerza brutal, portabilidad absoluta. Ahora con pantallas OLED de locura.</h3>
+                                <div class="hardware-placeholder"></div>
+                            </div>
+                            <div class="card-actions">
+                                <a href="#">Más información &gt;</a>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+
+                <!-- PRODUCTO 2 -->
+                <td class="layout-cell">
+                    <div class="rgb-fan-border">
+                        <div class="card-content">
+                            <div>
+                                <span class="card-header-tag">Exclusivo de Tienda</span>
+                                <h2 class="card-title">Razer Huntsman V3 Pro</h2>
+                                <h3 class="card-subtitle">Teclado óptico analógico para los entusiastas de los Esports.</h3>
+                                <div class="hardware-placeholder"></div>
+                            </div>
+                            <div class="card-actions">
+                                <a href="#">Comprar ahora &gt;</a>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+
+            <tr>
+                <!-- PRODUCTO 3 -->
+                <td class="layout-cell">
+                    <div class="rgb-fan-border">
+                        <div class="card-content">
+                            <div>
+                                <span class="card-header-tag">Estilo de Vida</span>
+                                <h2 class="card-title">Razer BlackShark V2 Pro</h2>
+                                <h3 class="card-subtitle">El audio definitivo para competición. Claridad cristalina.</h3>
+                                <div class="hardware-placeholder"></div>
+                            </div>
+                            <div class="card-actions">
+                                <a href="#">Ver detalles &gt;</a>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+
+                <!-- PRODUCTO 4 -->
+                <td class="layout-cell">
+                    <div class="rgb-fan-border">
+                        <div class="card-content">
+                            <div>
+                                <span class="card-header-tag">Streaming</span>
+                                <h2 class="card-title">Razer Kiyo Ultra Pro</h2>
+                                <h3 class="card-subtitle">Calidad DSLR directamente en tu setup de transmisión.</h3>
+                                <div class="hardware-placeholder"></div>
+                            </div>
+                            <div class="card-actions">
+                                <a href="#">Explorar &gt;</a>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+
+    </div>
+
+    <!-- Footer Corporativo -->
+    <div class="razer-footer">
+        Copyright © 2026 Razer Inc. Todos los derechos reservados. | Maquetación Completa Integrada: Slider Inmersivo + Bordes ARGB Fan.
+    </div>
+
+
+    <!-- ==========================================================================
+       LÓGICA JAVASCRIPT DEL MOTOR DEL SLIDER MULTI-EFECTOS
+       ========================================================================== */ -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const slider = document.getElementById("gamerSlider");
+            const stage = document.getElementById("sliderStage");
+            const slides = document.querySelectorAll(".slide-item");
+            const btnPrev = document.getElementById("arrowPrev");
+            const btnNext = document.getElementById("arrowNext");
+            const dotsContainer = document.getElementById("sliderDots");
+            const effectChooser = document.getElementById("effectChooser");
+
+            let currentIndex = 0;
+            let currentEffect = "fade";
+
+            // Generar dinámicamente los puntitos indicadores inferiores
+            slides.forEach((_, index) => {
+                const dot = document.createElement("div");
+                dot.classList.add("dot");
+                if (index === 0) dot.classList.add("active");
+                dot.addEventListener("click", () => changeSlide(index));
+                dotsContainer.appendChild(dot);
+            });
+            const dots = document.querySelectorAll(".dot");
+
+            // Función núcleo para cambiar de Diapositiva
+            function changeSlide(nextIndex) {
+                slides.forEach(slide => slide.classList.remove("prev-slide"));
+                slides[currentIndex].classList.add("prev-slide");
+                
+                slides[currentIndex].classList.remove("active");
+                dots[currentIndex].classList.remove("active");
+
+                currentIndex = (nextIndex + slides.length) % slides.length;
+
+                slides[currentIndex].classList.add("active");
+                dots[currentIndex].classList.add("active");
+
+                // Posicionamiento geométrico si se activa el modo Cubo 3D
+                if (currentEffect === "cube3d") {
+                    const angleDegrees = -currentIndex * 90;
+                    stage.style.transform = `translateZ(-600px) rotateY(${angleDegrees}deg)`;
+                } else {
+                    stage.style.transform = "none";
+                }
+            }
+
+            // Eventos de interacción con Flechas
+            btnNext.addEventListener("click", () => changeSlide(currentIndex + 1));
+            btnPrev.addEventListener("click", () => changeSlide(currentIndex - 1));
+
+            // Controlador de Cambio de Efectos desde el selector
+            effectChooser.addEventListener("change", function(e) {
+                slider.classList.remove("effect-fade", "effect-parallax", "effect-cube3d");
+                
+                currentEffect = e.target.value;
+                slider.classList.add("effect-" + currentEffect);
+
+                if (currentEffect === "cube3d") {
+                    stage.style.transform = `translateZ(-600px) rotateY(${-currentIndex * 90}deg)`;
+                } else {
+                    stage.style.transform = "none";
+                }
+                
+                changeSlide(currentIndex);
+            });
+
+            // Automatización Cíclica (Auto-play cada 6 segundos)
+            let autoPlayTimer = setInterval(() => {
+                changeSlide(currentIndex + 1);
+            }, 6000);
+
+            // Detener el movimiento automático si el usuario interviene de forma manual
+            const stopAutoPlay = () => clearInterval(autoPlayTimer);
+            btnNext.addEventListener("click", stopAutoPlay);
+            btnPrev.addEventListener("click", stopAutoPlay);
+            dots.forEach(d => d.addEventListener("click", stopAutoPlay));
+        });
+    </script>
+</body>
+</html>
